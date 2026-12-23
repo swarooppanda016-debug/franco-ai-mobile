@@ -1,5 +1,5 @@
 
-name: Franco AI - Android Cloud Build V3
+name: Franco AI - Android Cloud Build V4
 
 on:
   workflow_dispatch:
@@ -26,12 +26,15 @@ jobs:
           java-version: '17'
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          accept-android-sdk-licenses: true
+          log-accepted-android-sdk-licenses: false
+          packages: ''
 
-      - name: Install Android SDK
+      - name: Install Android SDK 35
         run: |
-          sdkmanager "platforms;android-35" "build-tools;35.0.0"
-          yes | sdkmanager --licenses
+          sdkmanager --install "platforms;android-35" "build-tools;35.0.0" "platform-tools"
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -40,7 +43,6 @@ jobs:
 
       - name: Verify Project Structure
         run: |
-          echo "Checking Franco AI files..."
           test -f settings.gradle.kts
           test -f build.gradle.kts
           test -f app/build.gradle.kts
@@ -48,10 +50,10 @@ jobs:
           test -f app/src/main/java/com/francoai/app/MainActivity.kt
           echo "Project verification successful"
 
-      - name: Clean Android Project
+      - name: Clean Project
         run: gradle --no-daemon clean
 
-      - name: Compile Franco AI
+      - name: Build Debug APK
         run: gradle --no-daemon assembleDebug
 
       - name: Verify APK
@@ -60,7 +62,7 @@ jobs:
           test -f "$APK"
           ls -lh "$APK"
 
-      - name: Upload Franco AI APK
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Franco-AI-Android-APK
